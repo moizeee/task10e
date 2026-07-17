@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aurora — E-commerce Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter','ui-sans-serif','system-ui'] },
+      colors: {
+        brand: { DEFAULT:'#2f6bff', light:'#e8efff', mint:'#c9f0dc' },
+        ink: { DEFAULT:'#0f172a', muted:'#64748b', soft:'#94a3b8' },
+        line: '#eef1f6',
+        surface: '#f7f8fb'
+      },
+      boxShadow: { card: '0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03)' }
+    }
+  }
+}
+</script>
+<style>
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  main > section { animation: fadeUp .5s ease both; }
+  main > section:nth-child(2){animation-delay:.05s}
+  main > section:nth-child(3){animation-delay:.1s}
+  main > section:nth-child(4){animation-delay:.15s}
+  #worldmap svg { width:100%; height:auto; display:block; transition:transform .4s ease; transform-origin:center; }
+  #worldmap .country { fill:#eef2f7; stroke:#fff; stroke-width:.5; transition:fill .2s ease; }
+  #worldmap .country.active { fill:#2f6bff; }
+  #worldmap .country:hover { fill:#a9c2ff; cursor:pointer; }
+  aside::-webkit-scrollbar, nav::-webkit-scrollbar { width:6px; }
+  nav::-webkit-scrollbar-thumb { background:#e2e8f0; border-radius:4px; }
+  .order-card { transition: transform .2s ease, box-shadow .2s ease; }
+  .order-card:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,23,42,.08); }
+  aside.collapsed { width:64px !important; }
+  aside.collapsed .label, aside.collapsed .section-label, aside.collapsed #collapse-btn span:not(.icon) { display:none; }
+</style>
+</head>
+<body class="font-sans bg-white text-ink antialiased">
+<div class="flex min-h-screen">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" class="w-[220px] shrink-0 border-r border-line bg-white transition-all duration-300">
+    <div class="h-full flex flex-col sticky top-0 max-h-screen">
+      <div class="px-5 py-5 flex items-center gap-2">
+        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-brand text-white">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z"/></svg>
+        </span>
+        <span class="label text-lg font-extrabold tracking-tight">aurora</span>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 pb-6 text-sm">
+        <p class="section-label px-3 pt-2 pb-1 text-[10px] font-semibold tracking-widest text-ink-soft">HOMEPAGE</p>
+        <ul class="space-y-0.5">
+          <li><a href="#" data-nav class="active flex items-center gap-2 rounded-lg px-3 py-2 text-brand bg-brand-light font-medium">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span class="label">E-commerce</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span class="label">Project</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M2 12h20"/></svg>
+            <span class="label">CRM</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 6-6"/></svg>
+            <span class="label">Analytics</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/></svg>
+            <span class="label">HRM</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span class="label">Time Tracker</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span class="label">Hiring</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            <span class="label">Employee</span></a></li>
+        </ul>
+
+        <p class="section-label px-3 pt-5 pb-1 text-[10px] font-semibold tracking-widest text-ink-soft">APPS</p>
+        <ul class="space-y-0.5 label">
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">🛒 E-commerce</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">📇 CRM</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">📁 Project <span class="rounded-md bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-orange-600 uppercase">New</span></span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">🧑‍💼 HRM</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">🧾 Invoice</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">✉️ E-mail</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">🎉 Events</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">📋 Kanban</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">⏱️ Time Tracker <span class="rounded-md bg-orange-100 px-1.5 py-0.5 text-[9px] font-bold text-orange-600 uppercase">New</span></span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">💼 Hiring</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">👥 Member</a></li>
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">📄 Content</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">💬 Chat</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">🌐 Social</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">🗂️ File manager</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">📅 Calendar</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">🗓️ Scheduler</a></li>
+        </ul>
+
+        <p class="section-label px-3 pt-5 pb-1 text-[10px] font-semibold tracking-widest text-ink-soft">PAGES</p>
+        <ul class="space-y-0.5 label">
+          <li><a href="#" data-nav class="flex items-center justify-between rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink"><span class="flex items-center gap-2">🚀 Landing</span><span>▾</span></a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">⭐ Starter</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">👤 Account</a></li>
+          <li><a href="#" data-nav class="flex items-center gap-2 rounded-lg px-3 py-2 text-ink-muted hover:bg-surface hover:text-ink">🔔 Notifications</a></li>
+        </ul>
+      </nav>
+
+      <button id="collapse-btn" class="mx-3 mb-4 flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-ink-muted hover:bg-surface transition-colors">
+        <span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></span>
+        <span>Collapse</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- ============ HEADER ============ -->
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-line px-6 py-3">
+      <div class="flex items-center gap-4">
+        <button id="sidebar-toggle" class="grid h-9 w-9 place-items-center rounded-md border border-line hover:bg-surface transition-colors">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="relative flex-1 max-w-xl">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input placeholder="Search" class="w-full rounded-full bg-surface border border-line pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"/>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <button class="hidden sm:flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs hover:bg-surface transition-colors">
+            <span class="inline-block h-4 w-6 rounded-sm overflow-hidden bg-[#012169] relative">
+              <span class="absolute inset-0" style="background:linear-gradient(45deg,transparent 45%,#fff 45%,#fff 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#fff 45%,#fff 55%,transparent 55%)"></span>
+              <span class="absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 bg-white"></span>
+              <span class="absolute top-1/2 left-0 w-full h-[3px] -translate-y-1/2 bg-white"></span>
+              <span class="absolute left-1/2 top-0 h-full w-[1.5px] -translate-x-1/2 bg-[#C8102E]"></span>
+              <span class="absolute top-1/2 left-0 w-full h-[1.5px] -translate-y-1/2 bg-[#C8102E]"></span>
+            </span>
+            EN ▾
+          </button>
+          <button class="grid h-9 w-9 place-items-center rounded-full hover:bg-surface transition-colors" aria-label="apps">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button class="relative grid h-9 w-9 place-items-center rounded-full hover:bg-surface transition-colors" aria-label="notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-orange-500 animate-pulse"></span>
+          </button>
+          <button class="ml-1 h-9 w-9 rounded-full overflow-hidden ring-2 ring-white shadow hover:scale-105 transition-transform" aria-label="profile">
+            <img src="https://i.pravatar.cc/80?img=47" alt="avatar" class="h-full w-full object-cover"/>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ MAIN ============ -->
+    <main class="flex-1 px-6 py-6 bg-white">
+      <section class="grid grid-cols-12 gap-5">
+        <div class="col-span-12 lg:col-span-4 rounded-2xl border border-line bg-white p-5 shadow-card">
+          <p class="text-xs text-ink-muted">Friday, Jul 17, 2026</p>
+          <h2 class="mt-2 text-2xl font-extrabold leading-tight">Good morning,<br/>Captain!</h2>
+          <p class="mt-4 text-xs text-ink-muted">Updates from yesterday.</p>
+          <ul class="mt-3 space-y-3">
+            <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-light text-brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/></svg></span><div><span class="font-bold">2,110</span> <span class="text-xs text-ink-muted">Visitors</span></div></li>
+            <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-light text-brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><div><span class="font-bold">$8.2M</span> <span class="text-xs text-ink-muted">Earnings</span></div></li>
+            <li class="flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-light text-brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><div><span class="font-bold">1,124</span> <span class="text-xs text-ink-muted">Orders</span></div></li>
+          </ul>
+          <p class="mt-5 text-xs text-ink-muted">You have 16 orders today.</p>
+          <div class="mt-3 space-y-2" id="orders-list"></div>
+          <a href="#" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:gap-2 transition-all">All orders <span aria-hidden>›</span></a>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4 flex flex-col gap-5">
+          <div class="rounded-2xl border border-line bg-white p-5 shadow-card hover:shadow-lg transition-shadow">
+            <div class="flex items-start justify-between"><div><h3 class="font-semibold">Monthly Earnings</h3><p class="text-xs text-ink-muted">Total profit gained</p></div><button class="text-ink-soft hover:text-ink">•••</button></div>
+            <div class="mt-4 flex items-end justify-between gap-4">
+              <div><div class="text-3xl font-extrabold">$25,049</div><span class="mt-2 inline-block rounded-md bg-brand-mint px-2 py-0.5 text-[11px] font-semibold text-emerald-700">+4.33%</span><span class="ml-1 text-[11px] text-ink-muted">vs last month</span></div>
+              <div class="w-32 h-14"><canvas id="miniEarnings"></canvas></div>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-5 shadow-card hover:shadow-lg transition-shadow">
+            <div class="flex items-start justify-between"><div><h3 class="font-semibold">Visitor Value</h3><p class="text-xs text-ink-muted">Avg. income per site visit</p></div><button class="text-ink-soft hover:text-ink">•••</button></div>
+            <div class="mt-4 flex items-end justify-between gap-4">
+              <div><div class="text-3xl font-extrabold">$63.02</div><span class="mt-2 inline-block rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-600">-1.03%</span><span class="ml-1 text-[11px] text-ink-muted">vs last month</span></div>
+              <div class="w-32 h-14"><canvas id="miniVisitor"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4 rounded-2xl p-6 shadow-card overflow-hidden relative" style="background: linear-gradient(135deg,#eafff2 0%,#e6f4ff 100%);">
+          <div class="flex items-center justify-between">
+            <div class="flex gap-1"><span class="h-1.5 w-6 rounded bg-slate-400/60"></span><span class="h-1.5 w-6 rounded bg-slate-300/60"></span><span class="h-1.5 w-6 rounded bg-slate-300/60"></span></div>
+            <div class="flex gap-1"><button class="h-7 w-7 grid place-items-center rounded-full bg-white shadow hover:-translate-x-0.5 transition-transform">‹</button><button class="h-7 w-7 grid place-items-center rounded-full bg-white shadow hover:translate-x-0.5 transition-transform">›</button></div>
+          </div>
+          <div class="mt-6 flex items-end justify-between gap-4">
+            <div class="max-w-[220px]">
+              <h3 class="text-2xl font-extrabold leading-tight">Grow your store<br/>confidently.</h3>
+              <p class="mt-3 text-xs text-ink-muted">Access advanced tools and proven strategies to grow your business faster and smarter.</p>
+              <button class="mt-4 rounded-full bg-white/90 backdrop-blur px-4 py-2 text-xs font-semibold shadow hover:bg-white hover:-translate-y-0.5 transition-all">Upgrade Now</button>
+            </div>
+            <div class="shrink-0">
+              <svg width="110" height="130" viewBox="0 0 110 130" fill="none" class="animate-float">
+                <path d="M55 5c15 15 22 32 22 55 0 12-3 22-8 30H41c-5-8-8-18-8-30 0-23 7-40 22-55z" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+                <circle cx="55" cy="45" r="9" fill="#2f6bff"/><circle cx="55" cy="45" r="4" fill="#e6f0ff"/>
+                <path d="M33 75l-12 8 6 12 12-6z" fill="#2f6bff"/><path d="M77 75l12 8-6 12-12-6z" fill="#2f6bff"/>
+                <path d="M48 100h14l-3 12h-8z" fill="#ff8a3d"/><path d="M50 112h10l-2 10h-6z" fill="#ffd166"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-5 rounded-2xl border border-line bg-white p-5 shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 class="font-semibold">Revenue Generated</h3><p class="text-xs text-ink-muted">Amount of revenue in this month comparing to last year</p></div>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-slate-300"></span>Last year</span>
+            <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-brand"></span>This year</span>
+            <span class="rounded-md bg-brand-mint px-2 py-0.5 font-semibold text-emerald-700">+6.19%</span>
+            <button class="rounded-lg border border-line px-3 py-1.5 hover:bg-surface">Last month ▾</button>
+          </div>
+        </div>
+        <div class="mt-4 h-64"><canvas id="revenueChart"></canvas></div>
+      </section>
+
+      <section class="mt-5 grid grid-cols-12 gap-5">
+        <div class="col-span-12 lg:col-span-8 rounded-2xl border border-line bg-white p-5 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 class="font-semibold">Top products</h3><p class="text-xs text-ink-muted">Detailed information about the products</p></div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <input placeholder="Search" class="w-52 rounded-lg border border-line pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand/30"/>
+                <svg class="absolute left-2 top-1/2 -translate-y-1/2 text-ink-soft" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <button class="text-ink-soft hover:text-ink">•••</button>
+            </div>
+          </div>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-xs text-ink-muted border-b border-line">
+                <th class="py-2 w-8"><input type="checkbox" class="rounded"/></th>
+                <th class="py-2 text-left font-medium">Product</th>
+                <th class="py-2 text-left font-medium">Vendors</th>
+                <th class="py-2 text-right font-medium">Margin</th>
+                <th class="py-2 text-right font-medium">Sold</th>
+              </tr></thead>
+              <tbody id="products-body" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex items-center justify-between text-xs text-ink-muted">
+            <div>Showing <span class="font-semibold text-ink">1–6</span> out of <span class="font-semibold text-ink">12</span> items <a href="#" class="ml-2 text-brand font-semibold">Show all</a></div>
+            <div class="flex items-center gap-2"><button class="rounded-md border border-line px-2 py-1 hover:bg-surface">‹ Previous</button><button class="rounded-md border border-line px-2 py-1 hover:bg-surface">Next ›</button></div>
+          </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4 rounded-2xl border border-line bg-white p-5 shadow-card">
+          <div class="flex items-start justify-between"><div><h3 class="font-semibold">Market Share</h3><p class="text-xs text-ink-muted">Amount of revenue in one month</p></div><button class="text-ink-soft hover:text-ink">•••</button></div>
+          <div class="relative mt-4 mx-auto h-48 w-48">
+            <canvas id="marketDonut"></canvas>
+            <div class="absolute inset-0 grid place-items-center text-center"><div><div class="text-xl font-extrabold">$6,322.32</div><div class="text-[10px] text-ink-muted">Total transactions</div></div></div>
+          </div>
+          <ul class="mt-5 space-y-3 text-sm" id="market-list"></ul>
+        </div>
+      </section>
+
+      <section class="mt-5 grid grid-cols-12 gap-5">
+        <div class="col-span-12 lg:col-span-7 rounded-2xl border border-line bg-white p-5 shadow-card">
+          <div class="flex items-start justify-between"><div><h3 class="font-semibold">Most clients</h3><p class="text-xs text-ink-muted">Our client number based on their primary location</p></div><button class="rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-surface">Last month ▾</button></div>
+          <div class="relative mt-4">
+            <div id="worldmap" class="w-full"></div>
+            <div class="absolute left-3 bottom-3 flex flex-col gap-1">
+              <button id="zoomIn" class="h-7 w-7 grid place-items-center rounded-md bg-white border border-line shadow hover:bg-surface">＋</button>
+              <button id="zoomOut" class="h-7 w-7 grid place-items-center rounded-md bg-white border border-line shadow hover:bg-surface">－</button>
+            </div>
+          </div>
+          <div class="mt-4 h-56"><canvas id="clientsBar"></canvas></div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-5 flex flex-col gap-5">
+          <div class="rounded-2xl border border-line bg-white p-5 shadow-card">
+            <div class="flex items-start justify-between"><div><h3 class="font-semibold">Storage Usage</h3><p class="text-xs text-ink-muted">Product categories occupying warehouse space</p></div><button class="text-ink-soft hover:text-ink">•••</button></div>
+            <div class="mt-5 flex h-2 overflow-hidden rounded-full bg-slate-100">
+              <span class="bg-brand" style="width:42%"></span><span class="bg-blue-300" style="width:22%"></span><span class="bg-blue-200" style="width:18%"></span><span class="bg-slate-200" style="width:18%"></span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-4 text-xs text-ink-muted">
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded bg-brand"></span>Bed</span>
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded bg-blue-300"></span>Table</span>
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded bg-blue-200"></span>Couch</span>
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded bg-slate-200"></span>Unoccupied</span>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-line bg-white p-5 shadow-card">
+            <div class="flex items-start justify-between"><div><h3 class="font-semibold">Recent activities</h3><p class="text-xs text-ink-muted">Details on shopping composition</p></div><button class="rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-surface">Last month ▾</button></div>
+            <ul class="mt-4 space-y-4" id="activities-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FOOTER ============ -->
+      <footer class="mt-8 border-t border-line px-2 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+        <div>Thank you for creating with <span class="font-semibold text-ink">Aurora</span> | 2026 © <a href="#" class="text-brand hover:underline">ThemeWagon</a></div>
+        <div>v2.2.0</div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<button class="fixed bottom-5 right-5 rounded-full bg-slate-900 text-white px-5 py-3 text-sm font-semibold shadow-lg hover:scale-105 transition-transform">
+  Purchase Now
+</button>
+
+<script>
+// Nav highlight
+document.querySelectorAll('[data-nav]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('[data-nav]').forEach(n => {
+      n.classList.remove('active','bg-brand-light','text-brand','font-medium');
+      n.classList.add('text-ink-muted');
+    });
+    a.classList.add('active','bg-brand-light','text-brand','font-medium');
+    a.classList.remove('text-ink-muted');
+  });
+});
+
+// Sidebar toggle
+const sidebar = document.getElementById('sidebar');
+document.getElementById('sidebar-toggle').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+document.getElementById('collapse-btn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+
+// Orders
+const ORDERS = [
+  { name: 'Advanced Soft…', price: '$427', icon: '🛋️' },
+  { name: 'Handmade Chair', price: '$472', icon: '🪑' },
+  { name: 'Rustic Rubber…', price: '$609', icon: '🛋️' },
+  { name: 'Practical Metal…', price: '$282', icon: '🪑' },
+  { name: 'Unbranded Met…', price: '$318', icon: '🛋️' },
+];
+document.getElementById('orders-list').innerHTML = ORDERS.map(o => `
+  <div class="order-card flex items-center gap-3 rounded-xl border border-line bg-white p-2.5">
+    <div class="grid h-10 w-14 place-items-center rounded-lg bg-surface text-lg">${o.icon}</div>
+    <div class="flex-1 min-w-0"><div class="text-sm font-medium truncate">${o.name}</div><div class="text-xs text-ink-muted">${o.price}</div></div>
+    <button class="text-ink-soft hover:text-brand transition-colors">↻</button>
+  </div>`).join('');
+
+// Products
+const PRODUCTS = [
+  { name: 'Shanty Cotton Seat', margin: '$981.00', sold: '29,536', img: '🪑', vendors: 3 },
+  { name: 'Practical Soft Couch', margin: '$199.00', sold: '27,700', img: '🛋️', vendors: 4 },
+  { name: 'Rustic Rubber Chair', margin: '$609.00', sold: '21,778', img: '🪑', vendors: 5, extra: 2 },
+  { name: 'Ergonomic Frozen Bacon', margin: '$923.00', sold: '20,272', img: '🛋️', vendors: 4 },
+  { name: 'Unbranded Metal Sofa', margin: '$119.00', sold: '17,374', img: '🪑', vendors: 3 },
+  { name: 'Intelligent Soft Sofa', margin: '$595.00', sold: '14,374', img: '🛋️', vendors: 3 },
+];
+function avatars(n, extra) {
+  const colors = ['bg-red-200','bg-blue-200','bg-yellow-200','bg-green-200','bg-purple-200','bg-pink-200'];
+  let html = '<div class="flex -space-x-2">';
+  for (let i=0;i<n;i++) html += `<span class="h-7 w-7 rounded-full border-2 border-white ${colors[i%colors.length]}"></span>`;
+  if (extra) html += `<span class="h-7 w-7 rounded-full border-2 border-white bg-brand text-white text-[10px] grid place-items-center font-bold">+${extra}</span>`;
+  return html + '</div>';
+}
+document.getElementById('products-body').innerHTML = PRODUCTS.map(p => `
+  <tr class="hover:bg-surface transition-colors">
+    <td class="py-3"><input type="checkbox" class="rounded"/></td>
+    <td class="py-3"><div class="flex items-center gap-3"><div class="grid h-9 w-12 place-items-center rounded-md bg-surface text-lg">${p.img}</div><span class="font-medium">${p.name}</span></div></td>
+    <td class="py-3">${avatars(p.vendors, p.extra)}</td>
+    <td class="py-3 text-right">${p.margin}</td>
+    <td class="py-3 text-right">${p.sold}</td>
+  </tr>`).join('');
+
+// Market list
+const MARKET = [
+  { name: 'Alligator', share: '29.7%', delta: '6.01%', up: true, color: 'bg-brand' },
+  { name: 'CheckMark', share: '31.9%', delta: '4.12%', up: true, color: 'bg-blue-400' },
+  { name: 'Stripes', share: '23%', delta: '-3.91%', up: false, color: 'bg-slate-800' },
+  { name: 'Head & Mead', share: '14.4%', delta: '0.01%', up: true, color: 'bg-pink-500' },
+];
+document.getElementById('market-list').innerHTML = MARKET.map(m => `
+  <li class="flex items-center gap-3">
+    <span class="h-6 w-6 rounded-md ${m.color}"></span>
+    <span class="flex-1 text-ink-muted">${m.name}</span>
+    <span class="font-semibold">${m.share}</span>
+    <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold ${m.up ? 'bg-brand-mint text-emerald-700' : 'bg-red-100 text-red-600'}">${m.delta}</span>
+  </li>`).join('');
+
+// Activities
+const ACTIVITIES = [
+  { icon: '$', title: 'An item was sold!', text: 'See, track and monitor product purchase details based on user visits, navigation, and engagement on-site.', time: '2s ago' },
+  { icon: '📦', title: 'Product out on the Amazon Market', text: 'Organize your inventory, track and monitor availability across your site and the Amazon Marketplace.', time: '5m ago' },
+  { icon: '💬', title: 'You responded to a support ticket from Jonah Simson', text: 'Get updates on resolved and unresolved support tickets for easier customer service.', time: '2 hr ago' },
+  { icon: '🏷️', title: 'Sale on the summer collection has started', text: 'Monitor all your sales products for a better overview on how seasonal campaigns perform.', time: '2 hr ago' },
+  { icon: '$', title: 'A distributor sold an item', text: 'Keep track of distributed products for a passing view of movement.', time: '1 day ago' },
+];
+document.getElementById('activities-list').innerHTML = ACTIVITIES.map(a => `
+  <li class="flex gap-3">
+    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-light text-brand text-sm">${a.icon}</span>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-start justify-between gap-2"><p class="font-medium">${a.title}</p><span class="text-[11px] text-ink-soft shrink-0">${a.time}</span></div>
+      <p class="text-xs text-ink-muted line-clamp-2">${a.text}</p>
+    </div>
+  </li>`).join('');
+
+// World map
+const mapEl = document.getElementById('worldmap');
+mapEl.innerHTML = `
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" aria-label="world map">
+    <g fill="#eef2f7" stroke="#fff" stroke-width="1">
+      <path class="country" d="M150,120 Q200,90 260,110 T360,140 L380,200 L340,240 L260,250 L200,230 L160,200 Z"/>
+      <path class="country active" d="M420,90 Q470,75 520,95 L560,140 L540,180 L470,190 L420,160 Z"/>
+      <path class="country" d="M180,260 Q220,255 260,275 L280,320 L260,360 L200,370 L170,340 Z"/>
+      <path class="country active" d="M470,220 L560,220 L580,270 L540,320 L490,320 L460,280 Z"/>
+      <path class="country active" d="M620,150 Q680,140 730,165 L760,210 L720,250 L640,240 L600,200 Z"/>
+      <path class="country active" d="M620,270 L680,265 L700,300 L660,330 L610,320 Z"/>
+      <path class="country" d="M760,340 L830,335 L850,380 L790,400 L750,370 Z"/>
+      <path class="country active" d="M540,340 L590,335 L610,375 L570,395 L530,375 Z"/>
+    </g>
+    <g>
+      ${[[520,120],[500,150],[500,250],[650,180],[660,290],[560,360],[790,350]].map(([x,y])=>`
+        <circle cx="${x}" cy="${y}" r="6" fill="#2f6bff" opacity=".9">
+          <animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite"/>
+        </circle>`).join('')}
+    </g>
+  </svg>`;
+let scale = 1;
+document.getElementById('zoomIn').onclick = () => { scale = Math.min(2, scale+0.2); mapEl.querySelector('svg').style.transform = `scale(${scale})`; };
+document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.6, scale-0.2); mapEl.querySelector('svg').style.transform = `scale(${scale})`; };
+
+// Charts
+const miniOpts = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{enabled:false}}, scales:{x:{display:false},y:{display:false}} };
+new Chart(document.getElementById('miniEarnings'), { type:'line', data:{ labels:Array(10).fill(''), datasets:[{ data:[10,14,12,18,16,22,20,26,24,30], borderColor:'#2f6bff', backgroundColor:'rgba(47,107,255,.1)', fill:true, tension:.4, pointRadius:0, borderWidth:2 }] }, options: miniOpts });
+new Chart(document.getElementById('miniVisitor'), { type:'bar', data:{ labels:Array(10).fill(''), datasets:[{ data:[5,8,4,10,6,12,7,14,9,11], backgroundColor:'#2f6bff', borderRadius:3, barThickness:6 }] }, options: miniOpts });
+
+const days = ['Jul 03','Jul 04','Jul 05','Jul 06','Jul 07','Jul 08','Jul 09','Jul 10','Jul 11','Jul 12','Jul 13','Jul 14','Jul 15','Jul 16','Jul 17'];
+new Chart(document.getElementById('revenueChart'), {
+  type:'line',
+  data:{ labels:days, datasets:[
+    { label:'This year', data:[20,35,25,40,55,42,60,45,55,35,72,48,55,42,58], borderColor:'#2f6bff', backgroundColor:'rgba(47,107,255,.08)', fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#2f6bff', borderWidth:2.5 },
+    { label:'Last year', data:[18,22,30,28,35,32,40,30,42,28,45,32,38,30,42], borderColor:'#cbd5e1', borderDash:[4,4], fill:false, tension:.4, pointRadius:0, borderWidth:2 },
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:10}}}, y:{grid:{color:'#f1f5f9'},ticks:{color:'#94a3b8',font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('marketDonut'), {
+  type:'doughnut',
+  data:{ labels:['Alligator','CheckMark','Stripes','Head & Mead'], datasets:[{ data:[29.7,31.9,23,14.4], backgroundColor:['#2f6bff','#60a5fa','#0f172a','#ec4899'], borderWidth:6, borderColor:'#fff', cutout:'75%' }] },
+  options:{ plugins:{legend:{display:false}}, responsive:true, maintainAspectRatio:false, animation:{ animateRotate:true, duration:1200 } }
+});
+
+new Chart(document.getElementById('clientsBar'), {
+  type:'bar',
+  data:{ labels:['Japan','Greenland','India','Egypt','Mexico','Angola','Colombia','Finland'], datasets:[{ data:[44,41,38,27,19,13,11,7], backgroundColor:(ctx)=> ctx.dataIndex<3 ? '#2f6bff':'#93c5fd', borderRadius:6, barThickness:22 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>`${c.parsed.y}K`}}}, scales:{ x:{grid:{display:false},ticks:{color:'#64748b',font:{size:11}}}, y:{display:false} } },
+  plugins:[{ id:'valueLabels', afterDatasetsDraw(chart){ const {ctx}=chart; ctx.font='bold 11px Inter'; ctx.fillStyle='#0f172a'; ctx.textAlign='center'; chart.getDatasetMeta(0).data.forEach((bar,i)=>{ ctx.fillText(chart.data.datasets[0].data[i]+'K', bar.x, bar.y-6); }); } }]
+});
+</script>
+</body>
+</html>
